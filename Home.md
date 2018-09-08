@@ -187,5 +187,5 @@ Because VMware-Go-KCL matches exactly the same interface and programming model f
 * Advanced Topics
 
 ## Support and Contact
-Open source embodies a model for people to work together, building something greater than they can create on their own. For any product related issues and questions, please create an issue in VMware-Go-KCL repository.
+Open source embodies a model for people to work together, building something greater than they can create on their own. For any project related issues and questions, please create an issue in VMware-Go-KCL repository.
 
