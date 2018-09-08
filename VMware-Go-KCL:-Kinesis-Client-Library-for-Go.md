@@ -188,7 +188,3 @@ Because VMware-Go-KCL matches exactly the same interface and programming model f
 
 ## Support and Contact
 Open source embodies a model for people to work together, building something greater than they can create on their own. For any product related issues and questions, please create an issue in VMware-Go-KCL repository.
-
-For VMware internal support, please contact: 
-* Thiru Bhat (tbhat@vmware.com)
-* Tao Jiang (taoj@vmware.com)
