@@ -1,4 +1,4 @@
-Amazon Kinesis enables real-time processing of streaming data at massive scale. Kinesis Streams is useful for rapidly moving data off data producers and then continuously processing the data, be it to transform the data before emitting to a data store, run real-time metrics and analytics, or derive more complex data streams for further processing.
+Amazon Kinesis enables real-time processing of streaming data at a massive scale. Kinesis Streams is useful for rapidly moving data off data producers and then continue processing the data, be it to transform the data before emitting to a data store, run real-time metrics and analytics, or derive more complex data streams for further processing.
 
 ## How Kinesis works
 
@@ -6,8 +6,8 @@ Amazon Kinesis enables real-time processing of streaming data at massive scale. 
 
 ## Benefits of Using Kinesis Data Streams
 
-* Enables ingesting, buffering and processing streams of data in real-time. 
-* It also enables architectural changes in transforming a system from api driven to event driven.
+* Enables ingesting, buffering, and processing streams of data in real-time. 
+* It also enables architectural changes in transforming a system from API driven to event-driven.
 * Data is put into Kinesis data streams, which ensures durability and elasticity. 
 * Multiple Kinesis Data Streams applications can consume data from a stream, so that multiple actions, like archiving and processing, can take place concurrently and independently. 
 
@@ -16,7 +16,7 @@ Amazon Kinesis enables real-time processing of streaming data at massive scale. 
 * For custom processing and analyzing of real-time, streaming data, use the Kinesis Client Library (KCL)
 
 ## Kinesis Client Library
-The Kinesis Client Library (KCL) enables fault-tolerant consumption of data from streams and provides scaling support for Kinesis Data Streams applications. KCL is built on top of AWS Kinesis SDK instead of replacing it. For a simple application, AWS Kinesis SDK provides simple API to poll data from a stream continuously, it works relatively well if there is only one shard for the stream. In multi-shard scenario, the client developer must deal with lots of complexity:
+The Kinesis Client Library (KCL) enables fault-tolerant consumption of data from streams and provides scaling support for Kinesis Data Streams applications. KCL is built on top of AWS Kinesis SDK instead of replacing it. For a simple application, AWS Kinesis SDK provides a simple API to pull data from a stream continuously, it works relatively well if there is only one shard for the stream. In a multi-shard scenario, the client developer must deal with lots of complexity:
 
 1. Connects to the stream
 1. Enumerates the shards
@@ -28,15 +28,15 @@ The Kinesis Client Library (KCL) enables fault-tolerant consumption of data from
 1. Balances shard-worker associations when the worker instance count changes
 1. Balances shard-worker associations when shards are split or merged
 
-Therefore, in production, almost no one directly uses AWS Kinesis SDK. For better understanding on how Kinesis works, complexity of Kinesis consumption, especially how KCL helps to solve the problem, please refer to the presentation on presented by Marvin Theimer on AWS re:Invent (BDT311). KCL is the de facto standard of Kinesis Consumption. Unfortunately, KCL is a Java native implementation only and there is no Go native implementation for KCL.
+Therefore, in production, almost no one directly uses AWS Kinesis SDK. For a better understanding of how Kinesis works, the complexity of Kinesis consumption, especially how KCL helps to solve the problem, please refer to the [presentation](https://youtu.be/AXAaCG2QUkE) presented by Marvin Theimer on AWS re:Invent (BDT311). KCL is the de facto standard of Kinesis Consumption. Unfortunately, KCL is a Java native implementation only and there is no Go native implementation for KCL.
 
-In order to support other languages, AWS has implemented a Java based daemon, called MultiLangDaemon that does all the heavy lifting. MultiLangDaemon itself is a Java KCL application which implements an internal record processor. The MultiLangDaemon spawns a sub-process, which in turn runs another record processor, which can be written in any language. The MultiLangDaemon process and the record processor sub-process communicate with each other over STDIN and STDOUT using a defined protocol. There will be a one to one correspondence amongst record processors, child processes, and shards. The major drawbacks of this approach are:
+In order to support other languages, AWS has implemented a Java-based daemon, called MultiLangDaemon that does all the heavy lifting. MultiLangDaemon itself is a Java KCL application that implements an internal record processor. The MultiLangDaemon spawns a sub-process, which in turn runs another record processor, which can be written in any language. The MultiLangDaemon process and the record processor sub-process communicate with each other over STDIN and STDOUT using a defined protocol. There will be a one to one correspondence amongst record processors, child processes, and shards. The major drawbacks of this approach are:
 
 * Java dependency 
-* Inefficiency: two record processors, internal processor in Java and external processor in any other language
+* Inefficiency: two record processors, the internal processor in Java and external processor in any other language
 
 ## VMware-Go-KCL
-VMware-Go-KCL brings Go/Kubernetes community with Go language native implementation of KCL matching exactly the same API and functional spec of original Java KCL v2.0 without the resource overhead of installing Java based MultiLangDaemon.
+VMware-Go-KCL brings Go/Kubernetes community with Go language native implementation of KCL matching exactly the same API and functional spec of original Java KCL v2.0 without the resource overhead of installing Java-based MultiLangDaemon.
 
 Interface:
 ```
@@ -56,7 +56,7 @@ type (
       /**
        * Process data records. The Amazon Kinesis Client Library will invoke this method to deliver data records to the
        * application.
-       * Upon fail over, the new instance will get records with sequence number > checkpoint position
+       * Upon failover, the new instance will get records with sequence number > checkpoint position
        * for each partition key.
        *
        * @param processRecordsInput Provides the records to be processed as well as information and capabilities related
@@ -81,7 +81,7 @@ type (
    }
  
    // IRecordProcessorFactory is interface for creating IRecordProcessor. Each Worker can have multiple threads
-   // for processing shard. Client can choose either creating one processor per shard or sharing them.
+   // for processing shard. The client can choose either to create one processor per shard or sharing them.
    IRecordProcessorFactory interface {
  
       /**
@@ -116,7 +116,7 @@ func main() {
    worker := wk.NewWorker(recordProcessorFactory(), kclConfig, metricsConfig)
    worker.Start()
  
-   // Put some data into stream.
+   // Put some data into the stream.
    for i := 0; i < 100; i++ {
       // Use random string as partition key to ensure even distribution across shards
       err := worker.Publish(streamName, utils.RandStringBytesMaskImpr(10), []byte("hello world"))
@@ -182,11 +182,11 @@ func (dd *dumpRecordProcessor) Shutdown(input *kc.ShutdownInput) {
 ```
 
 ## Reference and Tutorial
-Because VMware-Go-KCL matches exactly the same interface and programming model from original Amazon KCL, the best place for getting reference, tutorial is from Amazon itself:
+Because VMware-Go-KCL matches exactly the same interface and programming model from the original Amazon KCL, the best place for getting a reference, tutorial is from Amazon itself:
 * Developing Consumers Using the Kinesis Client Library
 * Troubleshooting
 * Advanced Topics
 
 ## Support and Contact
-Open source embodies a model for people to work together, building something greater than they can create on their own. For any project related issues and questions, please create an issue in VMware-Go-KCL repository.
+Open source embodies a model for people to work together, building something greater than they can create on their own. For any project related issues and questions, please create an issue in the VMware-Go-KCL repository.
 
